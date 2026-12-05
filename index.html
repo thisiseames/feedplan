@@ -33,13 +33,10 @@
     </header>
 
     <main id="main">
-      <section class="screen is-active" id="screen-feed" data-screen="feed" aria-labelledby="feedTitle">
-        <div class="screen-head">
-          <div>
-            <h1 id="feedTitle">Feed</h1>
-            <p class="sub">Plan how it looks before it goes live.</p>
-          </div>
-          <button class="textbtn swap-btn" id="arrangeBtn" hidden aria-label="Swap scheduled posts">
+      <section class="screen is-active" id="screen-feed" data-screen="feed" aria-label="Grid">
+        <div class="screen-head feed-head">
+          <p class="sub">Plan how it looks before it goes live.</p>
+          <button class="textbtn swap-btn" id="arrangeBtn" hidden aria-label="Swap posts">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
             <span id="arrangeLabel">Swap</span>
           </button>
@@ -127,9 +124,9 @@
     </main>
 
     <nav class="tabbar" aria-label="Main">
-      <button class="tab is-active" data-tab="feed" aria-label="Feed">
+      <button class="tab is-active" data-tab="feed" aria-label="Grid">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6.4" height="6.4" rx="1.2"/><rect x="14.1" y="3.5" width="6.4" height="6.4" rx="1.2"/><rect x="3.5" y="14.1" width="6.4" height="6.4" rx="1.2"/><rect x="14.1" y="14.1" width="6.4" height="6.4" rx="1.2"/></svg>
-        <span>Feed</span>
+        <span>Grid</span>
       </button>
       <button class="tab" data-tab="calendar" aria-label="Calendar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h2M14 13h2M8 16.5h2M14 16.5h2"/></svg>

@@ -199,6 +199,13 @@ main {
   line-height: 1.1;
 }
 
+.feed-head {
+  align-items: center;
+  padding-top: 2px;
+  padding-bottom: 14px;
+}
+.feed-head .sub { margin: 0; }
+
 .sub {
   margin: 5px 0 0;
   font-size: 13px;

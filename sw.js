@@ -1,4 +1,4 @@
-const CACHE = "feed-shell-v11";
+const CACHE = "feed-shell-v12";
 
 const SHELL = [
   "./",
