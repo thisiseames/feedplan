@@ -1,6 +1,6 @@
 {
-  "name": "Feedplan",
-  "short_name": "Feedplan",
+  "name": "Feed",
+  "short_name": "Feed",
   "description": "Plan your Instagram feed from your phone.",
   "id": "./",
   "start_url": "./",

@@ -1,4 +1,5 @@
-const CACHE = "feedplan-shell-v9";
+const CACHE = "feed-shell-v10";
+
 const SHELL = [
   "./",
   "./index.html",

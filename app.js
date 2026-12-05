@@ -511,7 +511,7 @@ async function openExport(post) {
       totalBytes += blob.size;
       const fileName =
         item.name ||
-        `feedplan-${files.length + 1}${item.kind === "video" ? ".mp4" : ".jpg"}`;
+        `feed-${files.length + 1}${item.kind === "video" ? ".mp4" : ".jpg"}`;
       files.push(new File([blob], fileName, { type: item.type || blob.type }));
 
       const tile = document.createElement("div");
@@ -656,7 +656,7 @@ function eventIcs(post) {
     "",
     kindLine,
     "",
-    "Open Feedplan on your iPhone Home Screen.",
+    "Open Feed on your iPhone Home Screen.",
     "If this event changed, delete the older copy in Calendar.",
   ].join("\n");
 
@@ -683,10 +683,10 @@ function buildIcs(posts) {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Feedplan//Social planner//EN",
+    "PRODID:-//Feed//Social planner//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Feedplan",
+    "X-WR-CALNAME:Feed",
   ];
   for (const post of posts) lines.push(...eventIcs(post));
   lines.push("END:VCALENDAR");
@@ -763,7 +763,7 @@ async function exportNextFourteenDays() {
   }
 
   const changed = pending.filter((post) => post.calendarExport).length;
-  downloadIcs(pending, "feedplan-next-14-days.ics");
+  downloadIcs(pending, "feed-next-14-days.ics");
 
   const stamp = Date.now();
   for (const post of pending) {
@@ -842,7 +842,7 @@ $("#calendarSyncBtn").addEventListener("click", async () => {
   }
 
   const changed = post.calendarExport && post.calendarExport.signature !== calendarSignature(post);
-  downloadIcs([post], "feedplan-post.ics");
+  downloadIcs([post], "feed-post.ics");
   const updated = {
     ...post,
     calendarExport: { signature: calendarSignature(post), exportedAt: Date.now() },
@@ -905,7 +905,7 @@ async function refreshBackupStatus() {
 
 async function makeBackup() {
   if (!window.JSZip) {
-    toast("Backup is not ready. Reopen Feedplan and try again.");
+    toast("Backup is not ready. Reopen Feed and try again.");
     return;
   }
 
@@ -939,14 +939,14 @@ async function makeBackup() {
       return { ...record, coverFile: cover ? `covers/${record.id}.jpg` : null };
     });
 
-    const payload = { app: "Feedplan", version: 1, createdAt, media, posts, meta };
-    zip.file("feedplan.json", JSON.stringify(payload, null, 2), { compression: "DEFLATE" });
+    const payload = { app: "Feed", version: 1, createdAt, media, posts, meta };
+    zip.file("feed.json", JSON.stringify(payload, null, 2), { compression: "DEFLATE" });
 
     const blob = await zip.generateAsync({ type: "blob" }, (progress) => {
       if (progress.percent) showImport(`Preparing backup… ${Math.round(progress.percent)}%`);
     });
 
-    downloadBlob(blob, `feedplan-backup-${inputDate(new Date())}.zip`);
+    downloadBlob(blob, `feed-backup-${inputDate(new Date())}.zip`);
     await setMeta("lastBackupAt", createdAt);
     updateBackupStatus(createdAt);
     toast("Backup ready. Save it to Files or iCloud Drive.");
@@ -963,10 +963,10 @@ async function makeBackup() {
 
 async function restoreBackup(file) {
   if (!window.JSZip) {
-    toast("Restore is not ready. Reopen Feedplan and try again.");
+    toast("Restore is not ready. Reopen Feed and try again.");
     return;
   }
-  if (!confirm("Restore this backup? It replaces every post and photo currently in Feedplan.")) {
+  if (!confirm("Restore this backup? It replaces every post and photo currently in Feed.")) {
     return;
   }
 
@@ -978,10 +978,10 @@ async function restoreBackup(file) {
 
   try {
     const zip = await window.JSZip.loadAsync(file);
-    const entry = zip.file("feedplan.json");
-    if (!entry) throw new Error("This zip is not a Feedplan backup.");
+    const entry = zip.file("feed.json") || zip.file("feedplan.json");
+    if (!entry) throw new Error("This zip is not a Feed backup.");
     const payload = JSON.parse(await entry.async("string"));
-    if (payload.app !== "Feedplan" || payload.version !== 1) {
+    if (!["Feed", "Feedplan"].includes(payload.app) || payload.version !== 1) {
       throw new Error("This backup was made by a different version.");
     }
 
@@ -2530,13 +2530,13 @@ const isStandalone =
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const isSafari = isIOS && /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
 
-if (isIOS && isSafari && !isStandalone && !localStorage.getItem("feedplan-install-dismissed")) {
+if (isIOS && isSafari && !isStandalone && !localStorage.getItem("feed-install-dismissed")) {
   $("#installBanner").hidden = false;
 }
 
 $("#dismissInstall").addEventListener("click", () => {
   $("#installBanner").hidden = true;
-  localStorage.setItem("feedplan-install-dismissed", "1");
+  localStorage.setItem("feed-install-dismissed", "1");
 });
 
 /* ---------- Boot ---------- */

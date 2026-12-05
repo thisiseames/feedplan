@@ -1,14 +1,16 @@
-# Feedplan
+# Feed
 
 A private Instagram planner that lives on your iPhone. Plan the grid, build carousels and Reels, copy captions at posting time, and get calendar alarms.
 
 There is no account, no server, and no subscription. Posts, photos and videos stay in the app's storage on the phone.
 
+The GitHub repository and site address still use `feedplan` on purpose. That keeps the current Home Screen installation and its saved posts intact. The app itself is **Feed**.
+
 ## Install on iPhone
 
 1. Open the site in **Safari**.
 2. Tap **Share** → **Add to Home Screen**.
-3. Open **Feedplan** from the new icon before adding any photos.
+3. Open **Feed** from the new icon before adding any photos.
 4. Tap the gear → **Back up now** and save the file to iCloud Drive.
 
 Safari and the Home Screen app keep separate data on iPhone. Add content only inside the Home Screen app, otherwise it will look like the plan is missing.
@@ -25,7 +27,7 @@ Safari and the Home Screen app keep separate data on iPhone. Add content only in
 
 ## Limits, deliberately
 
-- No automatic posting. Instagram and TikTok only allow that through approved developer APIs and a server, with business accounts and ongoing maintenance. Feedplan prepares everything and hands it to Instagram through the phone's share sheet.
+- No automatic posting. Instagram and TikTok only allow that through approved developer APIs and a server, with business accounts and ongoing maintenance. Feed prepares everything and hands it to Instagram through the phone's share sheet.
 - No AI captions and no push notifications.
 - Calendar events do not contain a link back into the app. iPhone keeps the Home Screen app's data separate from Safari, so a link would open an empty copy. The caption and carousel order are in the event notes instead.
 - One phone, one person. There is no sync between devices; use **Back up now** to move or protect the plan.

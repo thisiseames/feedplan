@@ -1,3 +1,4 @@
+// Kept as "feedplan" so existing installs keep their posts after the app rename.
 const DB_NAME = "feedplan";
 const DB_VERSION = 1;
 

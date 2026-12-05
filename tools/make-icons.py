@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Feedplan app icons with no external libraries."""
+"""Generate Feed app icons with no external libraries."""
 import os
 import struct
 import zlib

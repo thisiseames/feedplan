@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Feedplan</title>
+  <title>Feed</title>
   <meta name="description" content="Plan your Instagram feed from your phone.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Feedplan">
+  <meta name="apple-mobile-web-app-title" content="Feed">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/icon-180.png">
@@ -25,7 +25,7 @@
           <i></i><i class="lit"></i><i></i>
           <i></i><i></i><i></i>
         </span>
-        <span class="brand-name">Feedplan</span>
+        <span class="brand-name">Feed</span>
       </div>
       <button class="iconbtn" id="settingsBtn" aria-label="Settings">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.54 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.54h.08A1.7 1.7 0 0 0 10.1 3V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.14.63.66 1.1 1.3 1.2H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.8Z"/></svg>
@@ -46,7 +46,7 @@
         </div>
         <p class="arrange-hint" id="arrangeHint" hidden>Tap two posts with the same status to swap their places, or drag one onto another.</p>
         <div class="install-banner" id="installBanner" hidden>
-          <p><strong>Put Feedplan on your Home Screen.</strong> Tap Share, then Add to Home Screen. Do this before adding photos.</p>
+          <p><strong>Put Feed on your Home Screen.</strong> Tap Share, then Add to Home Screen. Do this before adding photos.</p>
           <button class="iconbtn small" id="dismissInstall" aria-label="Dismiss">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
@@ -166,7 +166,7 @@
           <li>Open this page in Safari.</li>
           <li>Tap the Share button.</li>
           <li>Choose <strong>Add to Home Screen</strong>.</li>
-          <li>Open Feedplan from the new icon before adding photos.</li>
+          <li>Open Feed from the new icon before adding photos.</li>
         </ol>
       </section>
       <section class="panel">
@@ -181,11 +181,11 @@
           <button type="button" class="primary" id="backupBtn">Back up now</button>
           <button type="button" class="textbtn" id="restoreBtn">Restore</button>
         </div>
-        <p class="fineprint">One file with your plan and media. Restoring replaces everything in Feedplan.</p>
+        <p class="fineprint">One file with your plan and media. Restoring replaces everything in Feed.</p>
       </section>
       <section class="panel">
         <h3>About</h3>
-        <p class="muted">Feedplan 1.0 · Everything stays on this phone.</p>
+        <p class="muted">Feed 1.0 · Everything stays on this phone.</p>
       </section>
     </div>
   </section>
@@ -356,7 +356,7 @@
   </div>
   <input type="file" id="restoreInput" accept=".zip,application/zip" hidden>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-  <noscript><p class="noscript">Feedplan needs JavaScript turned on.</p></noscript>
+  <noscript><p class="noscript">Feed needs JavaScript turned on.</p></noscript>
   <script src="./vendor/jszip.min.js"></script>
   <script type="module" src="./app.js"></script>
 </body>
