@@ -1168,16 +1168,19 @@ main {
 }
 
 .picker-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
   gap: 4px;
-  max-height: 176px;
+  max-height: 260px;
   margin-bottom: 10px;
   overflow-y: auto;
 }
 
 .picker-cell {
   position: relative;
+  flex: 0 0 calc((100% - 8px) / 3);
+  width: calc((100% - 8px) / 3);
   aspect-ratio: 1;
   padding: 0;
   border: 2px solid transparent;
@@ -1202,7 +1205,7 @@ main {
 }
 
 .picker-empty {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   margin: 0;
   padding: 8px 2px 14px;
   font-size: 12px;
