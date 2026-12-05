@@ -54,6 +54,10 @@ const state = {
   exportPost: null,
   exportFiles: [],
   pendingDate: null,
+  viewerPost: null,
+  viewerUrls: [],
+  viewerIndex: 0,
+  viewerToken: 0,
 };
 
 const today = new Date();
@@ -354,7 +358,7 @@ function renderToday() {
     main.type = "button";
     main.className = "today-main";
     main.dataset.open = post.id;
-    main.setAttribute("aria-label", `Edit ${postTypeLabel(post)}${post.caption ? ": " + post.caption.slice(0, 60) : ""}`);
+    main.setAttribute("aria-label", `Preview ${postTypeLabel(post)}${post.caption ? ": " + post.caption.slice(0, 60) : ""}`);
 
     const thumbWrap = document.createElement("span");
     thumbWrap.className = "today-thumb";
@@ -443,8 +447,7 @@ async function markPosted(post) {
 $("#todayList").addEventListener("click", async (event) => {
   const open = event.target.closest("[data-open]");
   if (open) {
-    const post = state.posts.find((entry) => entry.id === open.dataset.open);
-    if (post) openEditor(post);
+    openPostViewer(open.dataset.open);
     return;
   }
 
@@ -1065,7 +1068,24 @@ function closeSheets() {
 
 $("#backdrop").addEventListener("click", closeSheets);
 $$("[data-close-sheet]").forEach((btn) => btn.addEventListener("click", closeSheets));
-window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheets(); });
+window.addEventListener("keydown", (e) => {
+  if (!$("#postViewer").hidden) {
+    if (e.key === "Escape") {
+      closePostViewer();
+      return;
+    }
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      const track = $("#viewerTrack");
+      track.scrollBy({
+        left: e.key === "ArrowRight" ? track.clientWidth : -track.clientWidth,
+        behavior: "smooth",
+      });
+      e.preventDefault();
+      return;
+    }
+  }
+  if (e.key === "Escape") closeSheets();
+});
 
 $("#settingsBtn").addEventListener("click", () => {
   updateCalendarExportStatus();
@@ -1218,7 +1238,7 @@ function renderFeed() {
 
     tile.addEventListener("click", () => {
       if (state.arranging) return;
-      openEditor(post);
+      openPostViewer(post.id);
     });
     tile.addEventListener("pointerdown", (event) => beginArrangePress(event, post, tile));
     grid.append(tile);
@@ -1673,7 +1693,204 @@ window.addEventListener("pagehide", () => {
   revokeDayUrls();
   revokeTodayUrls();
   revokeExportUrls();
+  closePostViewer();
 });
+
+/* ---------- Full-screen post viewer ---------- */
+
+function viewerMetaText(post) {
+  const parts = [];
+  if (post.status === "posted") {
+    parts.push("Posted");
+    if (post.postedAt) parts.push(shortDate(post.postedAt));
+  } else if (post.status === "scheduled") {
+    parts.push("Scheduled");
+    if (post.scheduledAt) parts.push(whenDate.format(new Date(post.scheduledAt)));
+  } else {
+    parts.push("Draft");
+  }
+  parts.push(postTypeLabel(post));
+  return parts.join(" · ");
+}
+
+function updateViewerCounter() {
+  if (!state.viewerPost) return;
+  const track = $("#viewerTrack");
+  const slides = track.children.length;
+  if (!slides) return;
+  const width = Math.max(1, track.clientWidth);
+  const index = Math.max(0, Math.min(slides - 1, Math.round(track.scrollLeft / width)));
+  state.viewerIndex = index;
+  $("#viewerCount").textContent = slides > 1 ? `${index + 1} of ${slides}` : "";
+  $$(".viewer-dot").forEach((dot, i) => dot.classList.toggle("is-active", i === index));
+  $$("#viewerTrack video").forEach((video, i) => {
+    if (i !== index) video.pause();
+  });
+}
+
+function closePostViewer() {
+  const viewer = $("#postViewer");
+  if (viewer.hidden) return;
+  state.viewerToken += 1;
+
+  $$("#viewerTrack video").forEach((video) => {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  });
+  state.viewerUrls.forEach((url) => URL.revokeObjectURL(url));
+  state.viewerUrls = [];
+  $("#viewerTrack").innerHTML = "";
+  $("#viewerDots").innerHTML = "";
+  $("#viewerCount").textContent = "";
+  $("#viewerCaption").textContent = "";
+  $("#viewerMeta").textContent = "";
+  viewer.hidden = true;
+  state.viewerPost = null;
+}
+
+async function openPostViewer(postOrId) {
+  const id = typeof postOrId === "string" ? postOrId : postOrId && postOrId.id;
+  const post = state.posts.find((entry) => entry.id === id);
+  if (!post || !post.mediaIds.length) return;
+
+  closePostViewer();
+  state.viewerToken += 1;
+  const token = state.viewerToken;
+  state.viewerPost = post;
+  state.viewerIndex = 0;
+
+  const caption = (post.caption || "").trim();
+  $("#viewerCaption").textContent = caption || "No caption";
+  $("#viewerCaption").classList.toggle("is-empty", !caption);
+  $("#viewerMeta").textContent = viewerMetaText(post);
+  const multi = post.mediaIds.length > 1;
+  $("#viewerCount").hidden = !multi;
+  $("#viewerDots").hidden = !multi;
+
+  const track = $("#viewerTrack");
+  const dots = $("#viewerDots");
+  track.innerHTML = "";
+  dots.innerHTML = "";
+
+  for (let index = 0; index < post.mediaIds.length; index++) {
+    const slide = document.createElement("div");
+    slide.className = "viewer-slide";
+    slide.dataset.index = String(index);
+    slide.innerHTML = `<span class="viewer-loading">Loading…</span>`;
+    track.append(slide);
+
+    if (multi) {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = `viewer-dot${index === 0 ? " is-active" : ""}`;
+      dot.setAttribute("aria-label", `Go to item ${index + 1}`);
+      dot.addEventListener("click", () => {
+        track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
+      });
+      dots.append(dot);
+    }
+  }
+
+  $("#postViewer").hidden = false;
+  track.scrollLeft = 0;
+  updateViewerCounter();
+  $("#viewerClose").focus({ preventScroll: true });
+
+  const items = post.mediaIds.map((mediaId) => state.media.find((item) => item.id === mediaId) || null);
+  const slides = [...track.children];
+
+  // Thumbnail placeholders make the viewer feel instant while originals load.
+  items.forEach((media, index) => {
+    if (!media) return;
+    const thumbBlob = post.type === "reel" && post.cover ? post.cover : media.thumb;
+    if (!thumbBlob) return;
+    const url = URL.createObjectURL(thumbBlob);
+    state.viewerUrls.push(url);
+    const slide = slides[index];
+    if (!slide) return;
+    const img = new Image();
+    img.src = url;
+    img.alt = "";
+    img.className = "viewer-placeholder";
+    slide.innerHTML = "";
+    slide.append(img);
+  });
+
+  for (let index = 0; index < items.length; index++) {
+    const media = items[index];
+    const slide = slides[index];
+    if (!slide) continue;
+    if (!media) {
+      slide.innerHTML = `<span class="viewer-loading">Media unavailable</span>`;
+      continue;
+    }
+
+    try {
+      const blob = await getFile(media.id);
+      if (state.viewerToken !== token) return;
+      if (!blob) {
+        slide.innerHTML = `<span class="viewer-loading">Media unavailable</span>`;
+        continue;
+      }
+
+      const url = URL.createObjectURL(blob);
+      state.viewerUrls.push(url);
+
+      if (media.kind === "video") {
+        const video = document.createElement("video");
+        video.src = url;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = "metadata";
+        video.setAttribute("aria-label", caption || "Post video");
+        const posterBlob = post.type === "reel" && post.cover ? post.cover : media.thumb;
+        if (posterBlob) {
+          const posterUrl = URL.createObjectURL(posterBlob);
+          state.viewerUrls.push(posterUrl);
+          video.poster = posterUrl;
+        }
+        slide.innerHTML = "";
+        slide.append(video);
+      } else {
+        const img = new Image();
+        img.src = url;
+        img.alt = caption ? caption.slice(0, 100) : "Post photo";
+        img.draggable = false;
+        img.loading = index === 0 ? "eager" : "lazy";
+        img.decoding = "async";
+        slide.innerHTML = "";
+        slide.append(img);
+      }
+    } catch (error) {
+      console.error(error);
+      slide.innerHTML = `<span class="viewer-loading">Media unavailable</span>`;
+    }
+  }
+}
+
+$("#viewerClose").addEventListener("click", closePostViewer);
+
+$("#viewerEdit").addEventListener("click", () => {
+  const post = state.viewerPost;
+  if (!post) return;
+  closePostViewer();
+  openEditor(post);
+});
+
+let viewerScrollFrame = null;
+$("#viewerTrack").addEventListener(
+  "scroll",
+  () => {
+    if ($("#postViewer").hidden) return;
+    if (viewerScrollFrame) return;
+    viewerScrollFrame = requestAnimationFrame(() => {
+      viewerScrollFrame = null;
+      updateViewerCounter();
+    });
+  },
+  { passive: true }
+);
 
 /* ---------- Post editor ---------- */
 

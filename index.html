@@ -326,6 +326,24 @@
     </div>
   </section>
 
+  <div class="post-viewer" id="postViewer" role="dialog" aria-modal="true" aria-label="Post preview" hidden>
+    <header class="viewer-top">
+      <button type="button" class="viewer-btn" id="viewerClose" aria-label="Close preview">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <span class="viewer-count" id="viewerCount"></span>
+      <button type="button" class="viewer-btn viewer-edit" id="viewerEdit">Edit</button>
+    </header>
+    <div class="viewer-stage">
+      <div class="viewer-track" id="viewerTrack" aria-label="Post media"></div>
+    </div>
+    <div class="viewer-dots" id="viewerDots"></div>
+    <div class="viewer-info">
+      <p class="viewer-caption" id="viewerCaption"></p>
+      <p class="viewer-meta" id="viewerMeta"></p>
+    </div>
+  </div>
+
   <div class="select-bar" id="selectBar" hidden>
     <span id="selectCount">0 selected</span>
     <button type="button" class="primary" id="selectActionBtn" disabled>Make carousel</button>
