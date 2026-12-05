@@ -1156,8 +1156,7 @@ function renderFeed() {
   grid.innerHTML = "";
 
   const posts = orderedPosts();
-  const scheduledCount = posts.filter((post) => post.status === "scheduled").length;
-  const canArrange = scheduledCount >= 2;
+  const canArrange = posts.length >= 2;
   if (!canArrange) {
     state.arranging = false;
     state.swapPick = null;
@@ -1169,14 +1168,14 @@ function renderFeed() {
     tile.type = "button";
     tile.className = "feed-tile";
     tile.dataset.id = post.id;
-    if (post.status === "scheduled") tile.dataset.swap = "1";
+    tile.dataset.swap = "1";
     if (state.arranging && state.swapPick === post.id) tile.classList.add("is-picked");
 
     const caption = (post.caption || "").trim().replace(/\s+/g, " ");
     tile.setAttribute(
       "aria-label",
-      state.arranging && post.status === "scheduled"
-        ? `Scheduled post${caption ? ": " + caption.slice(0, 60) : ""}. Tap another to swap times.`
+      state.arranging
+        ? `${statusWord(post)} post${caption ? ": " + caption.slice(0, 60) : ""}. Tap another post with the same status to swap places.`
         : `${statusWord(post)} post${caption ? ": " + caption.slice(0, 60) : ""}. Open.`
     );
 
@@ -1226,8 +1225,8 @@ function renderFeed() {
   }
 
   $("#feedEmpty").hidden = posts.length > 0;
-  $("#arrangeBtn").hidden = !canArrange;
-  $("#arrangeBtn").textContent = state.arranging ? "Done" : "Swap";
+  $("#arrangeBtn").hidden = posts.length === 0;
+  $("#arrangeLabel").textContent = state.arranging ? "Done" : "Swap";
   $("#arrangeHint").hidden = !state.arranging;
   grid.classList.toggle("is-arranging", state.arranging);
 }
@@ -1241,7 +1240,7 @@ function clearArrangeMarks() {
 }
 
 function beginArrangePress(event, post, tile) {
-  if (!state.arranging || post.status !== "scheduled") return;
+  if (!state.arranging) return;
   if (event.pointerType === "mouse" && event.button !== 0) return;
   arrangePress = {
     id: post.id,
@@ -1288,7 +1287,7 @@ window.addEventListener("pointerup", async (event) => {
   clearArrangeMarks();
 
   if (press.dragging) {
-    if (press.target && press.target !== press.id) await swapScheduled(press.id, press.target);
+    if (press.target && press.target !== press.id) await swapPlaces(press.id, press.target);
   } else {
     await handleArrangeTap(press.id);
   }
@@ -1314,23 +1313,34 @@ async function handleArrangeTap(id) {
   }
   const first = state.swapPick;
   state.swapPick = null;
-  await swapScheduled(first, id);
+  await swapPlaces(first, id);
 }
 
-async function swapScheduled(firstId, secondId) {
+async function swapPlaces(firstId, secondId) {
   const first = state.posts.find((post) => post.id === firstId);
   const second = state.posts.find((post) => post.id === secondId);
-  if (!first || !second || first.status !== "scheduled" || second.status !== "scheduled") return;
+  if (!first || !second) return;
 
-  const firstTime = first.scheduledAt;
-  first.scheduledAt = second.scheduledAt;
-  second.scheduledAt = firstTime;
+  if (first.status !== second.status) {
+    state.swapPick = null;
+    renderFeed();
+    toast("Swap two posts with the same status.");
+    return;
+  }
+
+  if (first.status === "scheduled") {
+    [first.scheduledAt, second.scheduledAt] = [second.scheduledAt, first.scheduledAt];
+  } else if (first.status === "posted") {
+    [first.postedAt, second.postedAt] = [second.postedAt, first.postedAt];
+  } else {
+    [first.createdAt, second.createdAt] = [second.createdAt, first.createdAt];
+  }
 
   try {
     await savePost(first);
     await savePost(second);
     await refreshAll();
-    toast("Times swapped.");
+    toast("Places swapped.");
   } catch (error) {
     console.error(error);
     toast("That swap could not be saved.");
@@ -1339,6 +1349,10 @@ async function swapScheduled(firstId, secondId) {
 }
 
 $("#arrangeBtn").addEventListener("click", () => {
+  if (state.posts.length < 2) {
+    toast("Add at least two posts first, then you can swap their places.");
+    return;
+  }
   state.arranging = !state.arranging;
   state.swapPick = null;
   renderFeed();
@@ -1768,7 +1782,6 @@ function updateMediaTools() {
   $("#swapMediaBtn").classList.toggle("is-active", state.swappingMedia);
   $("#swapMediaBtn").setAttribute("aria-pressed", state.swappingMedia ? "true" : "false");
   $("#removeMediaBtn").disabled = state.swappingMedia || count < 2;
-  $("#editorTools").hidden = count < 2;
 }
 
 function renderEditorMedia() {
@@ -1860,8 +1873,9 @@ function renderEditorMedia() {
 
   const hint = $("#mediaHint");
   if (ids.length < 2) {
-    hint.hidden = true;
-    hint.textContent = "";
+    hint.hidden = false;
+    hint.textContent = "Add a second photo or video to reorder or swap.";
+    hint.classList.remove("is-active");
   } else {
     hint.hidden = false;
     hint.textContent = state.swappingMedia

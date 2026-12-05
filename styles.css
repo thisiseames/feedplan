@@ -250,6 +250,12 @@ main {
 .textbtn.strong { color: var(--accent); }
 .textbtn:disabled { color: var(--faint); }
 
+.swap-btn {
+  gap: 5px;
+  color: var(--accent);
+}
+.swap-btn svg { width: 15px; height: 15px; }
+
 /* Install banner */
 
 .install-banner {
@@ -1139,7 +1145,8 @@ main {
 }
 
 .tool svg { width: 17px; height: 17px; }
-.tool:disabled { color: var(--faint); }
+.tool:disabled,
+.tool.danger:disabled { color: var(--faint); }
 .tool.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .tool.danger { color: #e5483a; }
 
