@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Feedplan</title>
+  <meta name="description" content="Plan your Instagram feed from your phone.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Feedplan">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-180.png">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <i></i><i></i><i></i>
+          <i></i><i class="lit"></i><i></i>
+          <i></i><i></i><i></i>
+        </span>
+        <span class="brand-name">Feedplan</span>
+      </div>
+      <button class="iconbtn" id="settingsBtn" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.54 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.54h.08A1.7 1.7 0 0 0 10.1 3V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.14.63.66 1.1 1.3 1.2H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.8Z"/></svg>
+      </button>
+    </header>
+
+    <main id="main">
+      <section class="screen is-active" id="screen-feed" data-screen="feed" aria-labelledby="feedTitle">
+        <div class="screen-head">
+          <div>
+            <h1 id="feedTitle">Feed</h1>
+            <p class="sub">Plan how it looks before it goes live.</p>
+          </div>
+          <button class="textbtn" id="arrangeBtn" hidden>Arrange</button>
+        </div>
+        <p class="arrange-hint" id="arrangeHint" hidden>Tap or drag one scheduled post onto another to swap their times.</p>
+        <div class="install-banner" id="installBanner" hidden>
+          <p><strong>Put Feedplan on your Home Screen.</strong> Tap Share, then Add to Home Screen. Do this before adding photos.</p>
+          <button class="iconbtn small" id="dismissInstall" aria-label="Dismiss">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="feed-grid" id="feedGrid" aria-live="polite"></div>
+        <div class="empty" id="feedEmpty">
+          <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span><span></span><span class="lit"></span><span></span><span></span><span></span><span></span></div>
+          <h2>Your feed starts here</h2>
+          <p>Add photos and videos, then arrange them into the grid you want.</p>
+          <button class="primary" data-action="add-media">Add photos</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-calendar" data-screen="calendar" aria-labelledby="calTitle" hidden>
+        <div class="screen-head">
+          <div>
+            <h1>Calendar</h1>
+            <p class="sub">See the month at a glance.</p>
+          </div>
+        </div>
+        <div class="cal-bar">
+          <button class="iconbtn" id="calPrev" aria-label="Previous month">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <h2 id="calTitle">Month</h2>
+          <button class="iconbtn" id="calNext" aria-label="Next month">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="cal-weekdays" aria-hidden="true">
+          <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+        </div>
+        <div class="cal-grid" id="calGrid" role="grid" aria-label="Month"></div>
+        <div class="day-panel">
+          <h3 id="dayTitle">Today</h3>
+          <div id="dayList" class="day-list"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-library" data-screen="library" aria-labelledby="libTitle" hidden>
+        <div class="screen-head">
+          <div>
+            <h1 id="libTitle">Library</h1>
+            <p class="sub">Every photo and video, kept on this phone.</p>
+          </div>
+          <button class="textbtn" id="selectMediaBtn" hidden>Select</button>
+        </div>
+        <div class="storage">
+          <div class="storage-track"><i id="storageFill"></i></div>
+          <span id="storageText">0 MB used</span>
+        </div>
+        <div class="media-grid" id="mediaGrid"></div>
+        <div class="empty" id="libraryEmpty">
+          <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span><span></span><span class="lit"></span><span></span><span></span><span></span><span></span></div>
+          <h2>No media yet</h2>
+          <p>Photos and videos you add will live here, ready for a post.</p>
+          <button class="primary" data-action="add-media">Add photos</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-today" data-screen="today" aria-labelledby="todayTitle" hidden>
+        <div class="screen-head">
+          <div>
+            <h1 id="todayTitle">Today</h1>
+            <p class="sub" id="todayDate"></p>
+          </div>
+        </div>
+        <h2 class="section-label">Next 7 days</h2>
+        <div class="today-list" id="todayList"></div>
+        <button type="button" class="textbtn calendar-link" id="todayCalendarBtn">Add the next 14 days to my Calendar</button>
+        <div class="empty" id="todayEmpty">
+          <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span><span></span><span class="lit"></span><span></span><span></span><span></span><span></span></div>
+          <h2>Nothing scheduled</h2>
+          <p>When you plan a post, it will show up here, ready to copy and publish.</p>
+          <button class="primary" data-action="add-media">Plan a post</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Main">
+      <button class="tab is-active" data-tab="feed" aria-label="Feed">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="6.4" height="6.4" rx="1.2"/><rect x="14.1" y="3.5" width="6.4" height="6.4" rx="1.2"/><rect x="3.5" y="14.1" width="6.4" height="6.4" rx="1.2"/><rect x="14.1" y="14.1" width="6.4" height="6.4" rx="1.2"/></svg>
+        <span>Feed</span>
+      </button>
+      <button class="tab" data-tab="calendar" aria-label="Calendar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13h2M14 13h2M8 16.5h2M14 16.5h2"/></svg>
+        <span>Calendar</span>
+      </button>
+      <button class="tab plus-tab" id="addBtn" aria-label="New post">
+        <span class="plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+      </button>
+      <button class="tab" data-tab="library" aria-label="Library">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6.5" width="14" height="14" rx="2.2"/><path d="M7.5 6.5V5.2A1.7 1.7 0 0 1 9.2 3.5h9.1a2.2 2.2 0 0 1 2.2 2.2v9.1a1.7 1.7 0 0 1-1.7 1.7h-1.3"/><path d="M3.5 16.5l4-4 4 4 2.5-2.5 3.5 3.5"/></svg>
+        <span>Library</span>
+      </button>
+      <button class="tab" data-tab="today" aria-label="Today">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.2l2.5 2.5 5.1-5.2"/></svg>
+        <span>Today</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="sheet-backdrop" id="backdrop" hidden></div>
+
+  <section class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="iconbtn" data-close-sheet aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="sheet-body">
+      <section class="panel">
+        <h3>Install on iPhone</h3>
+        <ol class="steps">
+          <li>Open this page in Safari.</li>
+          <li>Tap the Share button.</li>
+          <li>Choose <strong>Add to Home Screen</strong>.</li>
+          <li>Open Feedplan from the new icon before adding photos.</li>
+        </ol>
+      </section>
+      <section class="panel">
+        <h3>Calendar reminders</h3>
+        <p class="muted" id="calendarStatus">Add your scheduled posts as alarms with the caption in the notes.</p>
+        <button type="button" class="primary wide panel-button" id="settingsCalendarBtn">Add next 14 days</button>
+      </section>
+      <section class="panel">
+        <h3>Backup</h3>
+        <p class="muted" id="backupStatus">Last backup: never.</p>
+        <div class="backup-actions">
+          <button type="button" class="primary" id="backupBtn">Back up now</button>
+          <button type="button" class="textbtn" id="restoreBtn">Restore</button>
+        </div>
+        <p class="fineprint">One file with your plan and media. Restoring replaces everything in Feedplan.</p>
+      </section>
+      <section class="panel">
+        <h3>About</h3>
+        <p class="muted">Feedplan 1.0 · Everything stays on this phone.</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="sheet" id="editorSheet" role="dialog" aria-modal="true" aria-labelledby="editorTitle" hidden>
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <button class="textbtn quiet" data-close-sheet>Cancel</button>
+      <h2 id="editorTitle">New post</h2>
+      <button class="textbtn strong" id="savePostBtn" disabled>Save</button>
+    </header>
+    <div class="sheet-body">
+      <section class="editor-media">
+        <div class="editor-stage">
+          <div class="editor-preview" id="editorPreview"></div>
+          <span class="stage-flag" id="stageFlag" hidden>Cover</span>
+        </div>
+        <p class="editor-type" id="editorType">Photo</p>
+        <div class="editor-strip" id="editorStrip"></div>
+        <div class="editor-tools" id="editorTools">
+          <button type="button" class="tool" id="moveLeftBtn" aria-label="Move selected item left">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            <span>Left</span>
+          </button>
+          <button type="button" class="tool" id="moveRightBtn" aria-label="Move selected item right">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            <span>Right</span>
+          </button>
+          <button type="button" class="tool" id="swapMediaBtn" aria-label="Swap two items" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+            <span>Swap</span>
+          </button>
+          <button type="button" class="tool danger" id="removeMediaBtn" aria-label="Remove item from post">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>
+            <span>Remove</span>
+          </button>
+        </div>
+
+        <div class="media-picker" id="mediaPicker" hidden>
+          <div class="picker-head">
+            <strong>Add from library</strong>
+            <button type="button" class="textbtn quiet" id="closePickerBtn">Done</button>
+          </div>
+          <div class="picker-grid" id="pickerGrid"></div>
+          <button type="button" class="primary wide" id="addPickedBtn" disabled>Add</button>
+        </div>
+      </section>
+
+      <div class="field cover-field" id="coverField" hidden>
+        <span class="field-label">Reel cover</span>
+        <div class="cover-row">
+          <div class="cover-thumb" id="coverThumb"></div>
+          <div class="cover-copy">
+            <strong id="coverState">Default frame</strong>
+            <span id="coverTimeLabel">Uses the video’s opening frame</span>
+          </div>
+          <button type="button" class="textbtn" id="changeCoverBtn">Change</button>
+        </div>
+        <div class="cover-picker" id="coverPicker" hidden>
+          <video id="coverVideo" playsinline muted preload="metadata"></video>
+          <input type="range" id="coverRange" min="0" max="1000" value="0" aria-label="Cover time">
+          <div class="cover-picker-foot">
+            <span id="coverScrubLabel">0:00</span>
+            <button type="button" class="primary" id="useCoverBtn">Use this frame</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="editor-grid">
+        <label class="field">
+          <span class="field-label">Date</span>
+          <input type="date" id="postDate">
+        </label>
+        <label class="field">
+          <span class="field-label">Time</span>
+          <input type="time" id="postTime">
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Status</span>
+        <div class="segmented" id="postStatus" role="group" aria-label="Post status">
+          <button type="button" data-status="draft">Draft</button>
+          <button type="button" data-status="scheduled">Scheduled</button>
+          <button type="button" data-status="posted">Posted</button>
+        </div>
+      </div>
+
+      <div class="calendar-sync" id="calendarSync" hidden>
+        <div class="calendar-sync-copy">
+          <span class="calendar-sync-title" id="calendarSyncTitle">Not in your Calendar</span>
+          <span class="calendar-sync-sub" id="calendarSyncSub"></span>
+        </div>
+        <button type="button" class="textbtn" id="calendarSyncBtn">Add</button>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Caption</span>
+        <textarea id="postCaption" rows="5" maxlength="2200" placeholder="Write your caption…"></textarea>
+        <span class="field-note"><span id="captionCount">0</span> / 2,200</span>
+      </label>
+
+      <div class="editor-actions">
+        <button class="danger-link" id="deletePostBtn" hidden>Delete post</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="mediaSheet" role="dialog" aria-modal="true" aria-labelledby="mediaTitle" hidden>
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <button class="textbtn quiet" data-close-sheet>Close</button>
+      <h2 id="mediaTitle">Photo</h2>
+      <button class="textbtn strong" id="deleteMediaBtn">Delete</button>
+    </header>
+    <div class="sheet-body media-body">
+      <div class="media-view" id="mediaView"></div>
+      <p class="media-meta" id="mediaMeta"></p>
+      <div class="sheet-actions">
+        <button class="primary wide" id="useMediaBtn">Use in a post</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="exportSheet" role="dialog" aria-modal="true" aria-labelledby="exportTitle" hidden>
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <header class="sheet-head">
+      <button class="textbtn quiet" data-close-sheet>Close</button>
+      <h2 id="exportTitle">Save media</h2>
+      <span></span>
+    </header>
+    <div class="sheet-body">
+      <div class="export-grid" id="exportGrid"></div>
+      <p class="media-meta" id="exportMeta"></p>
+      <p class="muted export-note">The share sheet can save these to Photos, or send them to Instagram.</p>
+      <button class="primary wide" id="shareMediaBtn" disabled>Preparing…</button>
+    </div>
+  </section>
+
+  <div class="select-bar" id="selectBar" hidden>
+    <span id="selectCount">0 selected</span>
+    <button type="button" class="primary" id="selectActionBtn" disabled>Make carousel</button>
+  </div>
+
+  <input type="file" id="filePicker" accept="image/*,video/*" multiple hidden>
+  <div class="import-pill" id="importPill" hidden>
+    <span class="spinner" aria-hidden="true"></span>
+    <span id="importText">Adding…</span>
+  </div>
+  <input type="file" id="restoreInput" accept=".zip,application/zip" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="noscript">Feedplan needs JavaScript turned on.</p></noscript>
+  <script src="./vendor/jszip.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

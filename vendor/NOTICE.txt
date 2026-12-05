@@ -1,0 +1,3 @@
+/* JSZip v3.10.1 is included locally in vendor/jszip.min.js.
+   It is dual-licensed MIT/GPLv3; the license notice is in the file header.
+   https://github.com/Stuk/jszip */
