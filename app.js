@@ -1188,7 +1188,6 @@ function renderFeed() {
     tile.type = "button";
     tile.className = "feed-tile";
     tile.dataset.id = post.id;
-    tile.dataset.swap = "1";
     if (state.arranging && state.swapPick === post.id) tile.classList.add("is-picked");
 
     const caption = (post.caption || "").trim().replace(/\s+/g, " ");
@@ -1237,10 +1236,12 @@ function renderFeed() {
     }
 
     tile.addEventListener("click", () => {
-      if (state.arranging) return;
+      if (state.arranging) {
+        handleArrangeTap(post.id);
+        return;
+      }
       openPostViewer(post.id);
     });
-    tile.addEventListener("pointerdown", (event) => beginArrangePress(event, post, tile));
     grid.append(tile);
   }
 
@@ -1251,74 +1252,7 @@ function renderFeed() {
   grid.classList.toggle("is-arranging", state.arranging);
 }
 
-/* Arrange mode: tap-tap or drag one scheduled post onto another. */
-
-let arrangePress = null;
-
-function clearArrangeMarks() {
-  $$(".feed-tile.is-target").forEach((tile) => tile.classList.remove("is-target"));
-}
-
-function beginArrangePress(event, post, tile) {
-  if (!state.arranging) return;
-  if (event.pointerType === "mouse" && event.button !== 0) return;
-  arrangePress = {
-    id: post.id,
-    tile,
-    startX: event.clientX,
-    startY: event.clientY,
-    dragging: false,
-    pointerId: event.pointerId,
-    target: null,
-  };
-  try {
-    tile.setPointerCapture?.(event.pointerId);
-  } catch {
-    // Some browsers refuse capture for synthetic or interrupted pointers.
-  }
-}
-
-window.addEventListener("pointermove", (event) => {
-  if (!arrangePress || event.pointerId !== arrangePress.pointerId) return;
-  const dx = event.clientX - arrangePress.startX;
-  const dy = event.clientY - arrangePress.startY;
-
-  if (!arrangePress.dragging && Math.hypot(dx, dy) > 10) {
-    arrangePress.dragging = true;
-    arrangePress.tile.classList.add("is-dragging");
-  }
-  if (!arrangePress.dragging) return;
-
-  event.preventDefault();
-  const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest(".feed-tile[data-swap]");
-  clearArrangeMarks();
-  arrangePress.target = null;
-  if (hit && hit !== arrangePress.tile) {
-    hit.classList.add("is-target");
-    arrangePress.target = hit.dataset.id;
-  }
-});
-
-window.addEventListener("pointerup", async (event) => {
-  if (!arrangePress || event.pointerId !== arrangePress.pointerId) return;
-  const press = arrangePress;
-  arrangePress = null;
-  press.tile.classList.remove("is-dragging");
-  clearArrangeMarks();
-
-  if (press.dragging) {
-    if (press.target && press.target !== press.id) await swapPlaces(press.id, press.target);
-  } else {
-    await handleArrangeTap(press.id);
-  }
-});
-
-window.addEventListener("pointercancel", () => {
-  if (!arrangePress) return;
-  arrangePress.tile.classList.remove("is-dragging");
-  arrangePress = null;
-  clearArrangeMarks();
-});
+/* Swap mode: tap two posts with the same status. */
 
 async function handleArrangeTap(id) {
   if (!state.swapPick) {
@@ -2031,7 +1965,6 @@ function renderEditorMedia() {
 
   const strip = $("#editorStrip");
   strip.innerHTML = "";
-  strip.classList.toggle("is-swapping", state.swappingMedia);
 
   ids.forEach((id, index) => {
     const media = state.media.find((item) => item.id === id);
