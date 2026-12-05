@@ -1,18 +1,18 @@
-const CACHE = "feed-shell-v14";
+const CACHE = "feed-shell-v15";
 
 const SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=14",
-  "./app.js?v=14",
+  "./styles.css?v=15",
+  "./app.js?v=15",
   "./db.js",
   "./media.js",
   "./vendor/jszip.min.js",
   "./manifest.webmanifest",
-  "./icons/icon-180.png?v=14",
-  "./icons/icon-192.png?v=14",
-  "./icons/icon-512.png?v=14",
-  "./icons/icon-1024.png?v=14",
+  "./icons/icon-180.png?v=15",
+  "./icons/icon-192.png?v=15",
+  "./icons/icon-512.png?v=15",
+  "./icons/icon-1024.png?v=15",
 ];
 
 self.addEventListener("install", (event) => {
@@ -36,7 +36,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== location.origin) return;
 
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-store" })
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
