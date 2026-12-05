@@ -6,7 +6,7 @@ import zlib
 
 BG = (16, 16, 18, 255)
 TILE = (245, 242, 236, 255)
-ACCENT = (255, 90, 60, 255)
+ACCENT = (47, 79, 234, 255)
 SS = 3  # supersampling
 
 

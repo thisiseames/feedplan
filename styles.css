@@ -8,8 +8,8 @@
   --line: #e7e7e9;
   --chip: #f3f3f4;
   --chip-strong: #e9e9eb;
-  --accent: #ff5a3c;
-  --accent-soft: #fff1ed;
+  --accent: #2f4fea;
+  --accent-soft: #eef2ff;
   --tab-bg: rgba(255, 255, 255, 0.9);
   --shadow: 0 18px 50px rgba(16, 16, 18, 0.12);
   font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
@@ -28,8 +28,8 @@
     --line: #262629;
     --chip: #1b1b1e;
     --chip-strong: #232327;
-    --accent: #ff6a4d;
-    --accent-soft: #241512;
+    --accent: #6c86ff;
+    --accent-soft: #151c3d;
     --tab-bg: rgba(11, 11, 12, 0.88);
     --shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
   }
@@ -94,7 +94,7 @@ svg {
   body {
     padding: 22px 0;
     background:
-      radial-gradient(1100px 600px at 50% -10%, rgba(255, 90, 60, 0.08), transparent 60%),
+      radial-gradient(1100px 600px at 50% -10%, rgba(47, 79, 234, 0.08), transparent 60%),
       var(--frame);
   }
   .app {
@@ -1193,7 +1193,7 @@ main {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(255, 90, 60, 0.18);
+  background: rgba(47, 79, 234, 0.18);
 }
 
 .picker-empty {
@@ -1484,7 +1484,7 @@ main {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(255, 90, 60, 0.16);
+  background: rgba(47, 79, 234, 0.16);
   pointer-events: none;
 }
 

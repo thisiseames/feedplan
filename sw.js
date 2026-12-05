@@ -1,18 +1,18 @@
-const CACHE = "feed-shell-v13";
+const CACHE = "feed-shell-v14";
 
 const SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=14",
+  "./app.js?v=14",
   "./db.js",
   "./media.js",
   "./vendor/jszip.min.js",
   "./manifest.webmanifest",
-  "./icons/icon-180.png",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-1024.png",
+  "./icons/icon-180.png?v=14",
+  "./icons/icon-192.png?v=14",
+  "./icons/icon-512.png?v=14",
+  "./icons/icon-1024.png?v=14",
 ];
 
 self.addEventListener("install", (event) => {

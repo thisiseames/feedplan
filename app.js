@@ -2484,8 +2484,11 @@ if (hashTab && $('[data-screen="' + hashTab + '"]')) switchTab(hashTab, { update
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((err) => {
-      console.warn("Offline cache failed to start:", err);
-    });
+    navigator.serviceWorker
+      .register("./sw.js", { updateViaCache: "none" })
+      .then((registration) => registration.update().catch(() => {}))
+      .catch((err) => {
+        console.warn("Offline cache failed to start:", err);
+      });
   });
 }
