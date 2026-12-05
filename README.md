@@ -15,7 +15,7 @@ Safari and the Home Screen app keep separate data on iPhone. Add content only in
 
 ## Everyday use
 
-- **Feed** — the 3-across Instagram grid. Posted posts are newest first; scheduled posts show their date badge. Tap **Arrange**, then tap or drag one scheduled post onto another to swap their times.
+- **Feed** — the 3-across Instagram grid. Posted posts are newest first; scheduled posts show their date badge. Tap **Swap**, then tap or drag one scheduled post onto another to swap their times.
 - **+** — add photos and videos. Select several in the Library and tap **Make carousel** to combine them.
 - **Editor** — reorder with Left/Right, use **Swap** to trade two items, or Remove. The first carousel item is the cover. For a Reel, choose a custom cover frame from the video.
 - **Today** — the next 7 days (plus anything overdue). Copy the caption, save the media via the share sheet, open Instagram, or mark the post as posted.

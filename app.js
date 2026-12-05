@@ -1136,7 +1136,6 @@ function orderedPosts() {
 }
 
 function postBadge(post) {
-  if (post.status === "draft") return "Draft";
   if (post.status !== "scheduled") return "";
   if (!post.scheduledAt) return "Scheduled";
   const when = new Date(post.scheduledAt);
@@ -1170,7 +1169,6 @@ function renderFeed() {
     tile.type = "button";
     tile.className = "feed-tile";
     tile.dataset.id = post.id;
-    if (post.status === "draft") tile.classList.add("is-draft");
     if (post.status === "scheduled") tile.dataset.swap = "1";
     if (state.arranging && state.swapPick === post.id) tile.classList.add("is-picked");
 
@@ -1229,7 +1227,7 @@ function renderFeed() {
 
   $("#feedEmpty").hidden = posts.length > 0;
   $("#arrangeBtn").hidden = !canArrange;
-  $("#arrangeBtn").textContent = state.arranging ? "Done" : "Arrange";
+  $("#arrangeBtn").textContent = state.arranging ? "Done" : "Swap";
   $("#arrangeHint").hidden = !state.arranging;
   grid.classList.toggle("is-arranging", state.arranging);
 }
@@ -1764,12 +1762,12 @@ function updateMediaTools() {
   const ids = state.editorMediaIds;
   const index = ids.indexOf(state.editorSelectedId);
   const count = ids.length;
-  $("#moveLeftBtn").disabled = count < 2 || index <= 0;
-  $("#moveRightBtn").disabled = count < 2 || index < 0 || index >= count - 1;
+  $("#moveLeftBtn").disabled = state.swappingMedia || count < 2 || index <= 0;
+  $("#moveRightBtn").disabled = state.swappingMedia || count < 2 || index < 0 || index >= count - 1;
   $("#swapMediaBtn").disabled = count < 2;
   $("#swapMediaBtn").classList.toggle("is-active", state.swappingMedia);
   $("#swapMediaBtn").setAttribute("aria-pressed", state.swappingMedia ? "true" : "false");
-  $("#removeMediaBtn").disabled = count < 2;
+  $("#removeMediaBtn").disabled = state.swappingMedia || count < 2;
   $("#editorTools").hidden = count < 2;
 }
 
@@ -1803,6 +1801,7 @@ function renderEditorMedia() {
 
   const strip = $("#editorStrip");
   strip.innerHTML = "";
+  strip.classList.toggle("is-swapping", state.swappingMedia);
 
   ids.forEach((id, index) => {
     const media = state.media.find((item) => item.id === id);
@@ -1858,6 +1857,19 @@ function renderEditorMedia() {
 
   $("#stageFlag").textContent = "Cover";
   updateMediaTools();
+
+  const hint = $("#mediaHint");
+  if (ids.length < 2) {
+    hint.hidden = true;
+    hint.textContent = "";
+  } else {
+    hint.hidden = false;
+    hint.textContent = state.swappingMedia
+      ? "Tap two items below to swap them."
+      : "Use Left / Right to move the highlighted item, or tap Swap to trade two.";
+    hint.classList.toggle("is-active", state.swappingMedia);
+  }
+
   renderCoverField();
   if ($("#editorSheet") && !$("#editorSheet").hidden) updateCalendarSyncUI();
 }

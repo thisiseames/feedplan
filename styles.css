@@ -367,9 +367,6 @@ main {
   backdrop-filter: blur(4px);
 }
 
-.feed-tile.is-draft img,
-.feed-tile.is-draft video { opacity: 0.4; }
-.feed-tile.is-draft { background: var(--chip); }
 .feed-tile.is-dragging { opacity: 0.35; transform: scale(0.97); }
 .feed-tile.is-target { outline: 3px solid var(--accent); outline-offset: -3px; }
 .feed-tile.is-picked { outline: 3px solid var(--accent); outline-offset: -3px; }
@@ -396,8 +393,11 @@ main {
 
 .feed-grid.is-arranging { -webkit-user-select: none; user-select: none; }
 .feed-grid.is-arranging .feed-tile { touch-action: none; }
-.feed-grid.is-arranging .feed-tile:not([data-swap]) { opacity: 0.3; }
-.feed-grid.is-arranging .feed-tile[data-swap] { cursor: grab; }
+.feed-grid.is-arranging .feed-tile[data-swap] {
+  outline: 2px dashed var(--accent);
+  outline-offset: -6px;
+  cursor: grab;
+}
 .feed-grid.is-arranging .feed-tile[data-swap]:active { cursor: grabbing; }
 
 .arrange-hint {
@@ -850,8 +850,7 @@ main {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(0, 0, 0, 0.42);
-  animation: fadeIn 0.2s ease both;
+  background: transparent;
 }
 
 .sheet {
@@ -1072,6 +1071,18 @@ main {
 
 .strip-item.is-selected { border-color: var(--accent); }
 .strip-item.is-picked { border-color: var(--ink); border-style: dashed; }
+.editor-strip.is-swapping .strip-item:not(.strip-add) {
+  outline: 1.5px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+.media-hint {
+  margin: -6px 0 14px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.media-hint.is-active { color: var(--accent); font-weight: 650; }
 
 .strip-item .cover-tag {
   position: absolute;
